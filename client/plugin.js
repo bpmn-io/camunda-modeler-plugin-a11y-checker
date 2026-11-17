@@ -10,28 +10,50 @@ const TIMEOUT = 2000;
 const DEFAULT_TAGS = [ 'wcag2a', 'wcag21a' ];
 
 
-export function A11yChecker(props) {
+export function A11yChecker({ config, subscribe }) {
   const [ violations, setViolations ] = React.useState([]);
+  const enabled = useConfig(config, subscribe);
 
-  const onNewViolations = newViolations => {
+  const onNewViolations = React.useCallback(newViolations => {
     setViolations(violations => violations.concat(newViolations));
     log('New a11y violations', newViolations);
-  };
+  }, [ setViolations ]);
 
-  useA11yChecker(onNewViolations, [ setViolations ]);
+  useA11yChecker(onNewViolations, enabled);
 
-  return <A11yCheckerUI violations={ violations } />;
+  return <A11yCheckerUI enabled={ enabled } violations={ violations } />;
 }
 
-function useA11yChecker(callback, deps) {
+function useConfig(config, subscribe) {
+  const [ enabled, setEnabled ] = React.useState(config.enabled);
+
   React.useEffect(() => {
-    const checker = new Checker();
-    checker.start(callback);
+    config.get('a11y-checker.enabled')
+      .then(enabled => setEnabled(!!enabled))
+      .catch(() => setEnabled(false));
+  }, [ setEnabled ]);
+
+  React.useEffect(() => {
+    return subscribe('a11y-checker.toggle', () => {
+      setEnabled(enabled => !enabled);
+    });
+  }, [ setEnabled, subscribe ]);
+
+  return enabled;
+}
+
+function useA11yChecker(callback, enabled) {
+  const checker = React.useRef(new Checker()).current;
+
+  React.useEffect(() => {
+    if (enabled) {
+      checker.start(callback);
+    }
 
     return () => {
       checker.stop();
     };
-  }, deps);
+  }, [ callback, enabled ]);
 }
 
 class Checker {

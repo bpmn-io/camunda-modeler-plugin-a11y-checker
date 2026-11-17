@@ -2,7 +2,7 @@ import React from 'react';
 import { Fill, Modal } from 'camunda-modeler-plugin-helpers/components';
 
 
-export function A11yCheckerUI({ violations }) {
+export function A11yCheckerUI({ enabled, violations }) {
   const [ modalOpen, setModalOpen ] = React.useState(false);
 
   return <React.Fragment>
@@ -15,7 +15,7 @@ export function A11yCheckerUI({ violations }) {
         type="button"
         onClick={ () => setModalOpen(true) }
       >
-        Accessibility violations: { violations.length }
+        Accessibility violations: { violations.length } { !enabled ? ' (disabled)' : '' }
       </button>
     </Fill>
   </React.Fragment>;
