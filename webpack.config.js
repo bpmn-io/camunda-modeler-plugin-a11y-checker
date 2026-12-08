@@ -2,7 +2,6 @@ const CamundaModelerWebpackPlugin = require('camunda-modeler-webpack-plugin');
 
 module.exports = {
   mode: 'development',
-  devtool: 'inline-source-map',
   entry: './client/client.js',
   output: {
     path: require('path').join(__dirname, './client'),
@@ -10,7 +9,8 @@ module.exports = {
   },
   plugins: [
     new CamundaModelerWebpackPlugin({
-      type: 'react'
+      type: 'react',
+      devtool: 'inline-source-map'
     })
   ]
 };

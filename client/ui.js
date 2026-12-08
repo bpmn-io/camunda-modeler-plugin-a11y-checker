@@ -1,5 +1,6 @@
 import React from 'react';
-import { Fill, Modal } from 'camunda-modeler-plugin-helpers/components';
+import Fill from 'camunda-modeler-plugin-helpers/components/Fill.js';
+import Modal from 'camunda-modeler-plugin-helpers/components/Modal.js';
 
 
 export function A11yCheckerUI({ violations }) {
